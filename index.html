@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Valentine's Day ❤️</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- React and Babel -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Main App -->
+  <script type="text/babel">
+    const { useState } = React;
+
+    // Lucide Icons as SVG components
+    const Heart = ({ size = 24, color = "currentColor", fill = "none", style = {}, className = "" }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style} className={className}>
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+      </svg>
+    );
+
+    const Sparkles = ({ size = 24, color = "currentColor", style = {} }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}>
+        <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path>
+        <path d="M5 3v4"></path>
+        <path d="M19 17v4"></path>
+        <path d="M3 5h4"></path>
+        <path d="M17 19h4"></path>
+      </svg>
+    );
+
+    const Lock = ({ size = 24, color = "currentColor" }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+      </svg>
+    );
+
+    const Unlock = ({ size = 24, color = "currentColor", style = {} }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}>
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+      </svg>
+    );
+
+    const Coffee = ({ size = 24, color = "currentColor", style = {} }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}>
+        <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
+        <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
+        <line x1="6" y1="2" x2="6" y2="4"></line>
+        <line x1="10" y1="2" x2="10" y2="4"></line>
+        <line x1="14" y1="2" x2="14" y2="4"></line>
+      </svg>
+    );
+
+    const Star = ({ size = 24, color = "currentColor", style = {} }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}>
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+      </svg>
+    );
+
+    const Camera = ({ size = 24, color = "currentColor", style = {} }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}>
+        <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+        <circle cx="12" cy="13" r="3"></circle>
+      </svg>
+    );
+
+    const Music = ({ size = 24, color = "currentColor", style = {} }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}>
+        <path d="M9 18V5l12-2v13"></path>
+        <circle cx="6" cy="18" r="3"></circle>
+        <circle cx="18" cy="16" r="3"></circle>
+      </svg>
+    );
+
+    function ValentinesDay() {
+      const [name, setName] = useState('');
+      const [unlocked, setUnlocked] = useState(false);
+      const [noteIndex, setNoteIndex] = useState(0);
+      const [activeMemory, setActiveMemory] = useState(null);
+
+      const notes = [
+        {
+          title: "Every Morning",
+          text: "Waking up knowing you're mine makes every day feel like a blessing. You're my first thought and my favorite dream.",
+          icon: Coffee,
+          color: '#ff6b9d'
+        },
+        {
+          title: "Your Smile",
+          text: "Your smile lights up my world brighter than a thousand suns. It's my favorite sight in the entire universe.",
+          icon: Star,
+          color: '#ff8fab'
+        },
+        {
+          title: "Our Moments",
+          text: "Every second with you becomes a memory I treasure forever. You make ordinary moments feel magical.",
+          icon: Camera,
+          color: '#ffa8c5'
+        },
+        {
+          title: "Your Laugh",
+          text: "Your laughter is my favorite melody. It's the soundtrack to my happiness and the rhythm of my heart.",
+          icon: Music,
+          color: '#ffb3d9'
+        },
+        {
+          title: "Forever Together",
+          text: "With you, I've found my forever. You're not just my love, you're my home, my adventure, my everything.",
+          icon: Heart,
+          color: '#ff4d94'
+        }
+      ];
+
+      const memories = [
+        { emoji: "🌹", text: "First Date Magic", detail: "Remember how nervous we both were? Best decision ever." },
+        { emoji: "💑", text: "Our First Kiss", detail: "Time stopped and the world faded away. Just you and me." },
+        { emoji: "🎂", text: "Your Birthday", detail: "Celebrating you is my favorite thing to do. You deserve the world." },
+        { emoji: "🌟", text: "Late Night Talks", detail: "3 AM conversations where we shared our dreams and fears." },
+        { emoji: "🎬", text: "Movie Nights", detail: "Cuddled up together, though we barely watched the movie." },
+        { emoji: "🍕", text: "Pizza & Laughs", detail: "The simplest moments with you are my favorite adventures." }
+      ];
+
+      const handleUnlock = () => {
+        if (name && name.trim() !== '') {
+          setUnlocked(true);
+        } else {
+          alert('Please enter your name first! 💕');
+        }
+      };
+
+      const currentNote = notes[noteIndex];
+      const Icon = currentNote.icon;
+
+      const styles = {
+        container: {
+          minHeight: '100vh',
+          background: 'linear-gradient(135deg, #ffb3d9 0%, #ffc9e0 25%, #ffd6e8 50%, #ffe8f0 75%, #fff5f7 100%)',
+          fontFamily: "'Poppins', sans-serif",
+        },
+        lockScreen: {
+          minHeight: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '20px',
+        },
+        lockBox: {
+          background: 'white',
+          padding: '50px',
+          borderRadius: '30px',
+          maxWidth: '500px',
+          width: '100%',
+          textAlign: 'center',
+          boxShadow: '0 20px 60px rgba(255,77,148,0.3)',
+        },
+        heartBox: {
+          position: 'relative',
+          display: 'inline-block',
+          marginBottom: '30px',
+          animation: 'float 3s ease-in-out infinite',
+        },
+        heartInside: {
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          textAlign: 'center',
+        },
+        heartText: {
+          fontSize: '13px',
+          fontWeight: 800,
+          color: '#ff4d94',
+          letterSpacing: '2px',
+          marginTop: '5px',
+        },
+        lockHeading: {
+          fontSize: '40px',
+          fontFamily: "'Great Vibes', cursive",
+          color: '#ff4d94',
+          margin: '0 0 10px 0',
+        },
+        lockDesc: {
+          fontSize: '16px',
+          color: '#666',
+          marginBottom: '30px',
+        },
+        input: {
+          width: '100%',
+          padding: '18px',
+          fontSize: '18px',
+          borderRadius: '12px',
+          border: '3px solid #ff4d94',
+          outline: 'none',
+          marginBottom: '20px',
+          textAlign: 'center',
+          fontFamily: "'Poppins', sans-serif",
+        },
+        unlockBtn: {
+          width: '100%',
+          padding: '18px',
+          fontSize: '19px',
+          fontWeight: 700,
+          color: 'white',
+          background: 'linear-gradient(135deg, #ff4d94, #ff6b9d)',
+          border: 'none',
+          borderRadius: '12px',
+          cursor: 'pointer',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          transition: 'all 0.3s ease',
+          fontFamily: "'Poppins', sans-serif",
+        },
+        mainContent: {
+          maxWidth: '1000px',
+          margin: '0 auto',
+          padding: '50px 20px',
+          animation: 'fadeIn 0.8s ease-out',
+        },
+        header: {
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '15px',
+          marginBottom: '15px',
+          flexWrap: 'wrap',
+        },
+        mainTitle: {
+          fontSize: '60px',
+          fontFamily: "'Great Vibes', cursive",
+          color: '#ff1a5e',
+          margin: 0,
+        },
+        tagline: {
+          fontSize: '24px',
+          color: '#c2185b',
+          textAlign: 'center',
+          marginBottom: '50px',
+          fontStyle: 'italic',
+          fontWeight: 300,
+        },
+        section: {
+          marginBottom: '70px',
+        },
+        sectionTitle: {
+          fontSize: '36px',
+          color: '#d81b60',
+          textAlign: 'center',
+          marginBottom: '35px',
+          fontWeight: 700,
+        },
+        noteCard: {
+          padding: '45px',
+          borderRadius: '20px',
+          textAlign: 'center',
+          marginBottom: '25px',
+          border: '4px solid white',
+          boxShadow: '0 15px 50px rgba(255,77,148,0.25)',
+        },
+        noteTitle: {
+          fontSize: '32px',
+          color: 'white',
+          marginBottom: '15px',
+          fontWeight: 700,
+          textShadow: '1px 1px 3px rgba(0,0,0,0.1)',
+        },
+        noteText: {
+          fontSize: '20px',
+          color: 'white',
+          lineHeight: 1.7,
+          fontWeight: 500,
+          textShadow: '1px 1px 2px rgba(0,0,0,0.1)',
+        },
+        noteButtons: {
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          gap: '25px',
+          flexWrap: 'wrap',
+        },
+        navBtn: {
+          padding: '14px 30px',
+          fontSize: '17px',
+          fontWeight: 700,
+          color: 'white',
+          background: 'linear-gradient(135deg, #ff4d94, #ff6b9d)',
+          border: 'none',
+          borderRadius: '10px',
+          cursor: 'pointer',
+          transition: 'all 0.3s ease',
+          fontFamily: "'Poppins', sans-serif",
+        },
+        counter: {
+          fontSize: '17px',
+          color: '#d81b60',
+          fontWeight: 700,
+        },
+        grid: {
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+          gap: '20px',
+        },
+        memoryCard: {
+          background: 'white',
+          padding: '30px',
+          borderRadius: '18px',
+          textAlign: 'center',
+          cursor: 'pointer',
+          transition: 'all 0.3s ease',
+          border: '3px solid #ff4d94',
+          boxShadow: '0 8px 25px rgba(255,77,148,0.15)',
+        },
+        memoryTitle: {
+          fontSize: '20px',
+          fontWeight: 700,
+          color: '#d81b60',
+          marginBottom: '10px',
+        },
+        memoryDetail: {
+          fontSize: '15px',
+          color: '#666',
+          marginTop: '12px',
+          fontStyle: 'italic',
+          lineHeight: 1.5,
+        },
+        finalBox: {
+          background: 'white',
+          padding: '50px',
+          borderRadius: '25px',
+          textAlign: 'center',
+          border: '4px solid #ff4d94',
+          boxShadow: '0 20px 60px rgba(255,77,148,0.3)',
+        },
+        finalTitle: {
+          fontSize: '42px',
+          color: '#d81b60',
+          marginBottom: '20px',
+          fontWeight: 700,
+        },
+        finalText: {
+          fontSize: '20px',
+          color: '#555',
+          lineHeight: 1.8,
+          marginBottom: '30px',
+        },
+        signature: {
+          fontSize: '30px',
+          fontFamily: "'Great Vibes', cursive",
+          color: '#ff4d94',
+        },
+      };
+
+      return (
+        <div style={styles.container}>
+          <style>{`
+            @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600;700&display=swap');
+            
+            @keyframes float {
+              0%, 100% { transform: translateY(0px); }
+              50% { transform: translateY(-20px); }
+            }
+            
+            @keyframes fadeIn {
+              from { opacity: 0; transform: translateY(20px); }
+              to { opacity: 1; transform: translateY(0); }
+            }
+            
+            button:hover {
+              transform: scale(1.05);
+              box-shadow: 0 10px 30px rgba(255, 77, 148, 0.4);
+            }
+            
+            button:active {
+              transform: scale(0.98);
+            }
+            
+            .memory-card:hover {
+              transform: translateY(-5px);
+              box-shadow: 0 15px 40px rgba(255, 77, 148, 0.3);
+            }
+          `}</style>
+
+          {!unlocked ? (
+            <div style={styles.lockScreen}>
+              <div style={styles.lockBox}>
+                <div style={{ marginBottom: '20px' }}>
+                  <Lock size={60} color="#ff4d94" />
+                </div>
+                
+                <div style={styles.heartBox}>
+                  <Heart size={120} color="#ff4d94" fill="#ff4d94" style={{ opacity: 0.3 }} />
+                  <div style={styles.heartInside}>
+                    <div style={{ fontSize: '45px' }}>💕</div>
+                    <div style={styles.heartText}>LOVE AWAITS</div>
+                  </div>
+                </div>
+
+                <h1 style={styles.lockHeading}>A Special Valentine's Message</h1>
+                <p style={styles.lockDesc}>Enter your name to unlock your surprise</p>
+                
+                <input
+                  type="text"
+                  placeholder="Type your name here..."
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  style={styles.input}
+                  onKeyPress={(e) => {
+                    if (e.key === 'Enter') {
+                      handleUnlock();
+                    }
+                  }}
+                />
+                
+                <button onClick={handleUnlock} style={styles.unlockBtn}>
+                  <Unlock size={20} style={{ marginRight: '8px' }} />
+                  Unlock My Heart
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div style={styles.mainContent}>
+              <div style={styles.header}>
+                <Sparkles size={35} color="#ff4d94" />
+                <h1 style={styles.mainTitle}>Dear {name} ❤️</h1>
+                <Sparkles size={35} color="#ff4d94" />
+              </div>
+
+              <p style={styles.tagline}>Every love story is beautiful, but ours is my favorite</p>
+
+              <div style={styles.section}>
+                <h2 style={styles.sectionTitle}>💌 Love Notes Just For You</h2>
+                
+                <div style={{ ...styles.noteCard, background: `linear-gradient(135deg, ${currentNote.color}, #ffe0f0)` }}>
+                  <Icon size={50} color="white" style={{ marginBottom: '20px' }} />
+                  <h3 style={styles.noteTitle}>{currentNote.title}</h3>
+                  <p style={styles.noteText}>{currentNote.text}</p>
+                </div>
+
+                <div style={styles.noteButtons}>
+                  <button 
+                    onClick={() => setNoteIndex((noteIndex - 1 + notes.length) % notes.length)}
+                    style={styles.navBtn}
+                  >
+                    ← Previous
+                  </button>
+                  <span style={styles.counter}>{noteIndex + 1} / {notes.length}</span>
+                  <button 
+                    onClick={() => setNoteIndex((noteIndex + 1) % notes.length)}
+                    style={styles.navBtn}
+                  >
+                    Next →
+                  </button>
+                </div>
+              </div>
+
+              <div style={styles.section}>
+                <h2 style={styles.sectionTitle}>✨ Our Beautiful Memories</h2>
+                <div style={styles.grid}>
+                  {memories.map((mem, i) => (
+                    <div
+                      key={i}
+                      style={styles.memoryCard}
+                      className="memory-card"
+                      onClick={() => setActiveMemory(activeMemory === i ? null : i)}
+                    >
+                      <div style={{ fontSize: '50px', marginBottom: '15px' }}>{mem.emoji}</div>
+                      <h4 style={styles.memoryTitle}>{mem.text}</h4>
+                      {activeMemory === i && (
+                        <p style={styles.memoryDetail}>{mem.detail}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div style={styles.finalBox}>
+                <Heart size={40} color="#ff4d94" fill="#ff4d94" style={{ marginBottom: '20px' }} />
+                <h2 style={styles.finalTitle}>Happy Valentine's Day, {name}! 💝</h2>
+                <p style={styles.finalText}>
+                  You are the most amazing person I've ever known. Thank you for being you, 
+                  for loving me, and for making every day feel like Valentine's Day. 
+                  Here's to us and all the adventures still to come. I love you more than words can say.
+                </p>
+                <div style={styles.signature}>Forever Yours 💕</div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<ValentinesDay />);
+  </script>
+</body>
+</html>
